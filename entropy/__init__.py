@@ -1,0 +1,1 @@
+"""Entropy — AI trading agent."""
