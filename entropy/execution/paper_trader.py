@@ -24,6 +24,7 @@ class PaperTrader:
         self.balance = initial_balance
         self.positions: dict[str, PaperPosition] = {}
         self.closed_trades: list[dict] = []
+        self._pos_counter = 0
 
     def buy(
         self,
@@ -37,7 +38,8 @@ class PaperTrader:
         if size_usd > self.balance:
             logger.warning(f"Paper: недостаточно баланса ({self.balance:.2f} < {size_usd:.2f})")
             size_usd = self.balance
-        pos_id = f"{symbol}_{datetime.now(timezone.utc).replace(tzinfo=None).strftime('%Y%m%d%H%M%S')}"
+        self._pos_counter += 1
+        pos_id = f"{symbol}_{self._pos_counter}"
         self.balance -= size_usd
         pos = PaperPosition(
             id=pos_id,

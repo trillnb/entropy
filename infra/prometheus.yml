@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 60s      # собираем метрики раз в минуту
+  evaluation_interval: 60s
+
+scrape_configs:
+  - job_name: entropy
+    static_configs:
+      - targets: ["entropy:9090"]
+    metrics_path: /metrics

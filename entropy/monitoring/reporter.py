@@ -1,4 +1,4 @@
-"""Ежедневные и еженедельные отчёты."""
+"""Ежедневные, еженедельные отчёты и калибровочный отчёт."""
 from datetime import datetime, timezone
 
 from loguru import logger
@@ -51,3 +51,41 @@ async def send_weekly_report(
     )
     await send_message(text)
     logger.info("Недельный отчёт отправлен")
+
+
+async def send_calibration_report(analysis: dict):
+    """Отправляет результат еженедельного self-learning анализа."""
+    if analysis.get("status") == "skip":
+        logger.info(f"Калибровочный отчёт пропущен: {analysis.get('reason')}")
+        return
+
+    calibration = analysis.get("calibration", {})
+    brier = analysis.get("brier_score", 0)
+    total = analysis.get("total_trades", 0)
+    suggestions = analysis.get("prompt_suggestions", [])
+
+    lines = [f"🧠 <b>ENTROPY — Калибровка Claude</b>\n"]
+    lines.append(f"Сделок за 30 дней: {total} | Brier score: {brier:.4f}\n")
+
+    lines.append("<b>Calibration по confidence:</b>")
+    for bucket, stats in sorted(calibration.items()):
+        wr = stats.get("win_rate")
+        n = stats.get("n", 0)
+        if wr is None:
+            lines.append(f"  {bucket:.0%}: мало данных (n={n})")
+            continue
+        err = stats.get("error", 0)
+        emoji = "✅" if abs(err) < 0.05 else ("⚠️" if abs(err) < 0.15 else "❌")
+        lines.append(
+            f"  {emoji} conf={bucket:.0%} → WR={wr:.0%} "
+            f"(ошибка {err:+.0%}, n={n})"
+        )
+
+    if suggestions:
+        lines.append("\n<b>Рекомендации:</b>")
+        for s in suggestions:
+            lines.append(f"  • {s}")
+
+    lines.append("\n⚠️ Промпт меняется только после ручного review.")
+    await send_message("\n".join(lines))
+    logger.info("Калибровочный отчёт отправлен")

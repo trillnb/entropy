@@ -96,15 +96,22 @@ class MockMarketDataFetcher:
         import numpy as np
         np.random.seed(42)
         dates = pd.date_range(end=datetime.now(timezone.utc).replace(tzinfo=None), periods=limit, freq="h")
-        price = 50_000 + np.cumsum(np.random.randn(limit) * 500)
+        # GBM: BTC ~60% annual vol → ~0.64% per hour, slight upward drift
+        sigma_h = 0.60 / (8760 ** 0.5)
+        mu_h = 0.10 / 8760
+        returns = np.exp((mu_h - 0.5 * sigma_h ** 2) + sigma_h * np.random.randn(limit))
+        price = 50_000 * np.cumprod(returns)
+        noise = np.random.randn(limit) * sigma_h * 0.3
         df = pd.DataFrame({
-            "open":   price * (1 + np.random.randn(limit) * 0.001),
-            "high":   price * (1 + abs(np.random.randn(limit)) * 0.005),
-            "low":    price * (1 - abs(np.random.randn(limit)) * 0.005),
+            "open":   price * (1 + noise),
+            "high":   price * (1 + abs(np.random.randn(limit)) * sigma_h * 1.5),
+            "low":    price * (1 - abs(np.random.randn(limit)) * sigma_h * 1.5),
             "close":  price,
             "volume": np.random.uniform(100, 1000, limit),
         }, index=dates)
-        df = MarketDataFetcher().__class__._add_indicators(None, df)  # type: ignore
+        df["high"] = df[["open", "high", "close"]].max(axis=1)
+        df["low"] = df[["open", "low", "close"]].min(axis=1)
+        df = MarketDataFetcher._add_indicators(MarketDataFetcher.__new__(MarketDataFetcher), df)
         logger.debug(f"Mock OHLCV {symbol} {timeframe}: {len(df)} свечей")
         return df
 

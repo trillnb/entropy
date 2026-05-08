@@ -41,18 +41,19 @@ async def walk_forward(
         fold_df = df.iloc[start:end]
 
         split = int(len(fold_df) * train_pct)
-        train_df = fold_df.iloc[:split]
-        test_df  = fold_df.iloc[split:]
 
-        # Train fold (не используем параметры — стратегии детерминированы)
+        # Запускаем стратегию на всём фолде: первые split свечей — прогрев,
+        # считаем только сделки, открытые после split (out-of-sample оценка)
         trader_test = PaperTrader(initial_balance)
         guard_test = RiskGuard(initial_balance)
         equity = [initial_balance]
-        _run_on_df(test_df, trader_test, guard_test, equity, strategy, commission=0.001)
+        _run_on_df(fold_df, trader_test, guard_test, equity, strategy, commission=0.001,
+                   count_from=split)
 
-        stats = summary(trader_test.closed_trades, equity)
+        oos_trades = trader_test.closed_trades  # все сделки открыты только в OOS
+        stats = summary(oos_trades, equity)
         stats["fold"] = i + 1
-        stats["bars"] = len(test_df)
+        stats["bars"] = len(fold_df) - split
         results.append(stats)
 
         status = "✅" if stats["sharpe"] > 1.0 else "⚠️"
@@ -91,7 +92,7 @@ async def walk_forward(
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--strategy", default="trend")
+    parser.add_argument("--strategy", default="trend", choices=["trend", "reversion", "drawdown"])
     parser.add_argument("--symbol", default="BTC/USDT")
     parser.add_argument("--folds", type=int, default=5)
     args = parser.parse_args()

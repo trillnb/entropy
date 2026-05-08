@@ -43,6 +43,18 @@ class Config:
     DEFI_ENABLED            = False
     MIN_IDLE_USDC_FOR_DEFI  = 100
 
+    # Реестр стратегий — включить/выключить без правки кода
+    # Phase 1 (включены по умолчанию)
+    STRATEGY_TREND_FOLLOWING    = os.getenv("STRATEGY_TREND_FOLLOWING",    "true").lower() == "true"
+    STRATEGY_MEAN_REVERSION     = os.getenv("STRATEGY_MEAN_REVERSION",     "true").lower() == "true"
+    STRATEGY_NEWS_EVENT         = os.getenv("STRATEGY_NEWS_EVENT",         "true").lower() == "true"
+    # Phase 2 (выключены до перехода на live)
+    STRATEGY_LATENCY_ARB        = os.getenv("STRATEGY_LATENCY_ARB",        "false").lower() == "true"
+    STRATEGY_DRAWDOWN_ACCUM     = os.getenv("STRATEGY_DRAWDOWN_ACCUM",     "false").lower() == "true"
+    # Phase 3 (выключены)
+    STRATEGY_CROSS_PLATFORM_ARB = os.getenv("STRATEGY_CROSS_PLATFORM_ARB", "false").lower() == "true"
+    STRATEGY_COPY_TRADING       = os.getenv("STRATEGY_COPY_TRADING",       "false").lower() == "true"
+
     # API keys
     ANTHROPIC_API_KEY       = os.getenv("ANTHROPIC_API_KEY", "")
     TELEGRAM_BOT_TOKEN      = os.getenv("TELEGRAM_BOT_TOKEN", "")
@@ -55,6 +67,11 @@ class Config:
     POLYMARKET_API_KEY      = os.getenv("POLYMARKET_API_KEY", "")
     POLYMARKET_API_SECRET   = os.getenv("POLYMARKET_API_SECRET", "")
     POLYMARKET_API_PASSPHRASE = os.getenv("POLYMARKET_API_PASSPHRASE", "")
+    KALSHI_API_KEY          = os.getenv("KALSHI_API_KEY", "")
+    KALSHI_API_SECRET       = os.getenv("KALSHI_API_SECRET", "")
+    KALSHI_EMAIL            = os.getenv("KALSHI_EMAIL", "")
+    FRED_API_KEY            = os.getenv("FRED_API_KEY", "")
+    POLYGONSCAN_API_KEY     = os.getenv("POLYGONSCAN_API_KEY", "")
 
     # health endpoint
     HEALTH_PORT             = int(os.getenv("HEALTH_PORT", "8080"))

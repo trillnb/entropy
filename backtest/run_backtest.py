@@ -21,6 +21,7 @@ from entropy.monitoring.metrics import summary
 from entropy.risk.guard import RiskGuard
 from entropy.stochastic.pipeline import stochastic_decision_pipeline
 from entropy.strategies import trend_following, mean_reversion
+from entropy.strategies.drawdown_accumulation import generate_signal as dca_signal
 
 
 async def run_backtest(
@@ -87,17 +88,24 @@ def _run_on_df(
     equity_curve: list,
     strategy: str,
     commission: float,
+    count_from: int = 0,
 ):
     # Проходим по свечам с look-ahead защитой (используем только данные до текущей свечи)
-    open_positions: dict[str, float] = {}  # pos_id → entry_price
+    # count_from: сделки, открытые ДО этой свечи, не считаются (для walk-forward OOS-оценки)
+    trades_before = len(trader.closed_trades)
+    dca_level = 0  # текущий уровень DCA для стратегии S5
 
-    for i in range(210, len(df)):
+    for i in range(50 if strategy == "drawdown" else 210, len(df)):
         window = df.iloc[:i]
         last = window.iloc[-1]
         price = float(last["close"])
 
-        # Проверяем стопы
+        # Проверяем стопы; синхронизируем счётчик открытых позиций в guard
+        open_before = len(trader.positions)
         trader.check_stops({_extract_symbol(trader): price})
+        closed_now = open_before - len(trader.positions)
+        for _ in range(closed_now):
+            guard.position_close()
 
         # Обновляем equity
         val = trader.portfolio_value({_extract_symbol(trader): price})
@@ -113,10 +121,24 @@ def _run_on_df(
             sig = trend_following.generate_signal(window)
         elif strategy == "reversion":
             sig = mean_reversion.generate_signal(window)
+        elif strategy == "drawdown":
+            sig = dca_signal(window, current_level=dca_level)
         else:
             continue
 
         if sig.action == "HOLD":
+            continue
+
+        # В режиме walk-forward не открываем позиции в прогревочном периоде
+        if count_from and i < count_from:
+            continue
+
+        # S5: CLOSE_ALL — закрываем все позиции при восстановлении
+        if strategy == "drawdown" and sig.action == "CLOSE_ALL":
+            for pid in list(trader.positions.keys()):
+                trader.close(pid, price, "dca_recovery")
+                guard.position_close()
+            dca_level = 0
             continue
 
         can, _ = guard.can_trade()
@@ -139,6 +161,8 @@ def _run_on_df(
 
         pid = trader.buy("BT", size, price, sl_price, tp_price, sig.direction)
         guard.position_open()
+        if strategy == "drawdown":
+            dca_level = getattr(sig, "level", dca_level)
 
     # Закрываем все открытые позиции по последней цене
     last_price = float(df.iloc[-1]["close"])
@@ -167,7 +191,7 @@ def _print_stats(label: str, stats: dict):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Entropy Backtest")
-    parser.add_argument("--strategy", default="trend", choices=["trend", "reversion"])
+    parser.add_argument("--strategy", default="trend", choices=["trend", "reversion", "drawdown"])
     parser.add_argument("--symbol", default="BTC/USDT")
     parser.add_argument("--timeframe", default="1h")
     parser.add_argument("--balance", type=float, default=2000)

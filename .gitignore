@@ -1,7 +1,13 @@
+# secrets — никогда в git
 .env
+*.pem
+*.key
+
+# Python
 __pycache__/
 *.py[cod]
 *.pyo
+*.pycache
 .pytest_cache/
 .mypy_cache/
 *.egg-info/
@@ -9,9 +15,18 @@ dist/
 build/
 .venv/
 venv/
+
+# Данные и состояние (генерируются в runtime)
 logs/
 data/*.db
 data/*.json
-backtest/results/*.csv
-backtest/results/*.json
+data/state.json
+backtest/results/
+
+# Grafana / Prometheus данные (монтируются через Docker volumes)
+infra/grafana/data/
+infra/prometheus/data/
+
+# macOS
 .DS_Store
+.AppleDouble

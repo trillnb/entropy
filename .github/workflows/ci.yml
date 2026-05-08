@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        env:
+          ENTROPY_MODE: paper
+        run: python -m pytest tests/ -v --tb=short
+
+      - name: Run backtest (smoke test)
+        env:
+          ENTROPY_MODE: paper
+        run: python backtest/run_backtest.py --strategy trend --balance 2000
+
+      - name: Run walk-forward (smoke test)
+        env:
+          ENTROPY_MODE: paper
+        run: python backtest/walk_forward.py --strategy trend --folds 3

@@ -61,7 +61,12 @@ def profit_factor(trades: list[dict]) -> float:
 
 
 def summary(trades: list[dict], equity_curve: Optional[list[float]] = None) -> dict:
-    returns = [t.get("pnl_pct", 0) for t in trades]
+    # Sharpe считаем по equity curve (hourly returns), а не по сделкам
+    if equity_curve and len(equity_curve) > 2:
+        eq = np.array(equity_curve, dtype=float)
+        returns = list(np.diff(eq) / eq[:-1])
+    else:
+        returns = [t.get("pnl_pct", 0) for t in trades]
     return {
         "total_trades": len(trades),
         "win_rate": win_rate(trades),

@@ -1,0 +1,253 @@
+{
+  "__inputs": [],
+  "__requires": [{"type": "datasource", "id": "prometheus", "name": "Prometheus", "version": "1.0.0"}],
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "id": 100,
+      "title": "Портфель",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [{"color": "red", "value": 0}, {"color": "green", "value": 1800}]},
+          "unit": "currencyUSD"
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 1},
+      "id": 1,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "orientation": "auto", "textMode": "auto"},
+      "title": "Баланс",
+      "type": "stat",
+      "targets": [{"expr": "entropy_balance_usd", "legendFormat": "Кэш"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {"defaults": {"unit": "currencyUSD"}},
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 1},
+      "id": 2,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "area"},
+      "title": "Equity (total)",
+      "type": "stat",
+      "targets": [{"expr": "entropy_equity_usd", "legendFormat": "Equity"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {"defaults": {"unit": "currencyUSD", "color": {"fixedColor": "green", "mode": "fixed"}}},
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1},
+      "id": 3,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"},
+      "title": "Total P&L",
+      "type": "stat",
+      "targets": [{"expr": "entropy_pnl_usd_total", "legendFormat": "P&L"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [{"color": "green", "value": 0}, {"color": "yellow", "value": 0.1}, {"color": "red", "value": 0.15}]}
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 1},
+      "id": 4,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "orientation": "auto"},
+      "title": "Max Drawdown",
+      "type": "stat",
+      "targets": [{"expr": "entropy_max_drawdown", "legendFormat": "DD"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {"defaults": {"unit": "none"}},
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 1},
+      "id": 5,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "Открытых позиций",
+      "type": "stat",
+      "targets": [{"expr": "entropy_open_positions", "legendFormat": "Позиций"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [{"color": "green", "value": 0}, {"color": "red", "value": 1}]},
+          "mappings": [{"type": "value", "options": {"0": {"text": "РАБОТАЕТ"}, "1": {"text": "СТОП"}}}]
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 1},
+      "id": 6,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "Circuit Breaker",
+      "type": "stat",
+      "targets": [{"expr": "entropy_trading_halted", "legendFormat": "Halted"}]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5},
+      "id": 101,
+      "title": "Equity Curve",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {
+        "defaults": {"unit": "currencyUSD", "color": {"mode": "palette-classic"}},
+        "overrides": [{"matcher": {"id": "byName", "options": "Кэш"}, "properties": [{"id": "color", "value": {"fixedColor": "blue", "mode": "fixed"}}]}]
+      },
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 6},
+      "id": 7,
+      "options": {"tooltip": {"mode": "multi"}, "legend": {"displayMode": "list", "placement": "bottom"}},
+      "title": "Equity Curve",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "entropy_equity_usd", "legendFormat": "Equity"},
+        {"expr": "entropy_balance_usd", "legendFormat": "Кэш"}
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 14},
+      "id": 102,
+      "title": "Метрики качества",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [{"color": "red", "value": 0}, {"color": "yellow", "value": 0.52}, {"color": "green", "value": 0.60}]}
+        }
+      },
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 15},
+      "id": 8,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "Win Rate",
+      "type": "stat",
+      "targets": [{"expr": "entropy_win_rate", "legendFormat": "WR"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [{"color": "red", "value": -10}, {"color": "yellow", "value": 1.0}, {"color": "green", "value": 1.5}]}
+        }
+      },
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 15},
+      "id": 9,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "Sharpe Ratio",
+      "type": "stat",
+      "targets": [{"expr": "entropy_sharpe", "legendFormat": "Sharpe"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 15},
+      "id": 10,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "API Latency",
+      "type": "stat",
+      "targets": [{"expr": "entropy_api_latency_seconds", "legendFormat": "Latency"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 15},
+      "id": 11,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "Uptime",
+      "type": "stat",
+      "targets": [{"expr": "entropy_uptime_seconds", "legendFormat": "Uptime"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {"defaults": {"unit": "currencyUSD"}},
+      "gridPos": {"h": 6, "w": 12, "x": 0, "y": 19},
+      "id": 12,
+      "options": {"tooltip": {"mode": "single"}, "legend": {"displayMode": "list"}},
+      "title": "P&L (накопительно)",
+      "type": "timeseries",
+      "targets": [{"expr": "entropy_pnl_usd_total", "legendFormat": "Cumulative P&L"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {"defaults": {"unit": "percentunit"}},
+      "gridPos": {"h": 6, "w": 12, "x": 12, "y": 19},
+      "id": 13,
+      "options": {"tooltip": {"mode": "single"}, "legend": {"displayMode": "list"}},
+      "title": "Drawdown",
+      "type": "timeseries",
+      "targets": [{"expr": "entropy_max_drawdown", "legendFormat": "Max Drawdown"}]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 25},
+      "id": 103,
+      "title": "DeFi & Режим рынка",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {"defaults": {"unit": "currencyUSD"}},
+      "gridPos": {"h": 4, "w": 8, "x": 0, "y": 26},
+      "id": 14,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "area"},
+      "title": "USDC в Aave V3",
+      "type": "stat",
+      "targets": [{"expr": "entropy_aave_deposited_usd", "legendFormat": "Aave"}]
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "fieldConfig": {"defaults": {}},
+      "gridPos": {"h": 4, "w": 16, "x": 8, "y": 26},
+      "id": 15,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "Режим рынка (BULL/BEAR/SIDEWAYS/PANIC)",
+      "type": "stat",
+      "targets": [
+        {"expr": "entropy_market_regime{regime=\"BULL\"}", "legendFormat": "BULL"},
+        {"expr": "entropy_market_regime{regime=\"BEAR\"}", "legendFormat": "BEAR"},
+        {"expr": "entropy_market_regime{regime=\"SIDEWAYS\"}", "legendFormat": "SIDEWAYS"},
+        {"expr": "entropy_market_regime{regime=\"PANIC\"}", "legendFormat": "PANIC"}
+      ]
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": ["entropy", "trading"],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "hide": 0,
+        "includeAll": false,
+        "name": "DS_PROMETHEUS",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "type": "datasource"
+      }
+    ]
+  },
+  "time": {"from": "now-7d", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Entropy Trading Bot",
+  "uid": "entropy-main",
+  "version": 1
+}
